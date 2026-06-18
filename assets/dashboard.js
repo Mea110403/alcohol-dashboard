@@ -20,20 +20,23 @@ const ALCOHOL_COLORS = { beer: "#3b82f6", wine: "#ec4899", spirits: "#8b5cf6", o
 const COMPARISON_COLORS = ["#8b5cf6", "#ec4899", "#3b82f6", "#22c55e", "#f59e0b"];
 
 const CHART_TOOLTIP = {
-  backgroundColor: "rgba(7,10,24,0.96)",
-  borderColor: "rgba(139,92,246,0.35)",
+  backgroundColor: "rgba(15, 23, 42, 0.98)",
+  borderColor: "rgba(148, 163, 184, 0.25)",
   borderWidth: 1,
   titleColor: "#f8fafc",
   bodyColor: "#cbd5e1",
   padding: 12,
-  cornerRadius: 12,
-  titleFont: { family: "Inter, system-ui, sans-serif", size: 12, weight: "600" },
-  bodyFont: { family: "Inter, system-ui, sans-serif", size: 11 },
+  cornerRadius: 8,
+  titleFont: { family: "IBM Plex Sans, Inter, system-ui, sans-serif", size: 13, weight: "600" },
+  bodyFont: { family: "IBM Plex Sans, Inter, system-ui, sans-serif", size: 12 },
 };
 
+const CHART_TICK = "#b8c5d6";
+const CHART_AXIS = "#b8c5d6";
+
 const CHART_SCALES = {
-  grid: { color: "rgba(255,255,255,0.06)" },
-  ticks: { color: "#94a3b8", font: { family: "Inter, system-ui, sans-serif", size: 11 } },
+  grid: { color: "rgba(148, 163, 184, 0.12)" },
+  ticks: { color: CHART_TICK, font: { family: "IBM Plex Sans, Inter, system-ui, sans-serif", size: 12 } },
 };
 
 let countries = [];
@@ -617,7 +620,7 @@ function toggleTheme() {
   theme = theme === "dark" ? "light" : "dark";
   document.documentElement.classList.toggle("light", theme === "light");
   const btn = document.getElementById("theme-toggle");
-  if (btn) btn.textContent = theme === "dark" ? "☾" : "☀";
+  if (btn) btn.textContent = theme === "dark" ? "Light mode" : "Dark mode";
   if (tileLayerRef) {
     tileLayerRef.setUrl(
       theme === "light"
@@ -706,8 +709,8 @@ function renderTopCountries(filtered) {
         },
       },
       scales: {
-        x: { grid: { color: "rgba(255,255,255,0.05)" }, ticks: { color: "#94a3b8" } },
-        y: { grid: { display: false }, ticks: { color: "#94a3b8", font: { size: 11 } } },
+        x: { grid: { color: "rgba(255,255,255,0.05)" }, ticks: { color: "#b8c5d6" } },
+        y: { grid: { display: false }, ticks: { color: "#b8c5d6", font: { size: 11 } } },
       },
       onClick: (_, elements) => {
         if (!elements.length) return;
@@ -750,7 +753,7 @@ function renderDonut(filtered) {
       maintainAspectRatio: false,
       cutout: "65%",
       plugins: {
-        legend: { position: "bottom", labels: { color: "#94a3b8", padding: 16 } },
+        legend: { position: "bottom", labels: { color: "#b8c5d6", padding: 16 } },
         tooltip: {
           backgroundColor: "rgba(7,10,24,0.96)",
           callbacks: {
@@ -808,7 +811,7 @@ function renderEvolution(filtered) {
       interaction: { mode: "index", intersect: false },
       plugins: {
         legend: {
-          labels: { color: "#94a3b8" },
+          labels: { color: "#b8c5d6" },
           onClick: (e, item, legend) => {
             const key = ["beer", "wine", "spirits", "other"][item.datasetIndex];
             if (hiddenLines.has(key)) hiddenLines.delete(key);
@@ -820,8 +823,8 @@ function renderEvolution(filtered) {
         tooltip: { backgroundColor: "rgba(7,10,24,0.96)" },
       },
       scales: {
-        x: { grid: { color: "rgba(255,255,255,0.05)" }, ticks: { color: "#94a3b8" } },
-        y: { grid: { color: "rgba(255,255,255,0.05)" }, ticks: { color: "#94a3b8" } },
+        x: { grid: { color: "rgba(255,255,255,0.05)" }, ticks: { color: "#b8c5d6" } },
+        y: { grid: { color: "rgba(255,255,255,0.05)" }, ticks: { color: "#b8c5d6" } },
       },
     },
   });
@@ -919,7 +922,7 @@ function renderGlobalForecast(filtered) {
       plugins: {
         legend: {
           labels: {
-            color: "#94a3b8",
+            color: "#b8c5d6",
             filter: (item) => !item.text.includes("Confidence Lower"),
           },
         },
@@ -938,11 +941,11 @@ function renderGlobalForecast(filtered) {
       scales: {
         x: {
           ...CHART_SCALES,
-          title: { display: true, text: "Year", color: "#64748b", font: { size: 11 } },
+          title: { display: true, text: "Year", color: "#94a3b8", font: { size: 11 } },
         },
         y: {
           ...CHART_SCALES,
-          title: { display: true, text: "Liters per capita", color: "#64748b", font: { size: 11 } },
+          title: { display: true, text: "Liters per capita", color: "#94a3b8", font: { size: 11 } },
         },
       },
     },
@@ -1035,7 +1038,7 @@ function renderRegionalTypeComparison(filtered) {
       plugins: {
         legend: {
           position: "top",
-          labels: { color: "#94a3b8", usePointStyle: true, pointStyle: "circle", padding: 16 },
+          labels: { color: "#b8c5d6", usePointStyle: true, pointStyle: "circle", padding: 16 },
         },
         tooltip: {
           ...CHART_TOOLTIP,
@@ -1052,7 +1055,7 @@ function renderRegionalTypeComparison(filtered) {
           title: {
             display: true,
             text: "Liters per capita",
-            color: "#64748b",
+            color: "#94a3b8",
             font: { size: 11 },
           },
         },
@@ -1100,7 +1103,7 @@ function renderCountryTrendComparison(filtered) {
       plugins: {
         legend: {
           position: "top",
-          labels: { color: "#94a3b8", usePointStyle: true, pointStyle: "circle", padding: 14, font: { size: 11 } },
+          labels: { color: "#b8c5d6", usePointStyle: true, pointStyle: "circle", padding: 14, font: { size: 11 } },
         },
         tooltip: {
           ...CHART_TOOLTIP,
@@ -1112,11 +1115,11 @@ function renderCountryTrendComparison(filtered) {
       scales: {
         x: {
           ...CHART_SCALES,
-          title: { display: true, text: "Year", color: "#64748b", font: { size: 11 } },
+          title: { display: true, text: "Year", color: "#94a3b8", font: { size: 11 } },
         },
         y: {
           ...CHART_SCALES,
-          title: { display: true, text: "Liters per capita", color: "#64748b", font: { size: 11 } },
+          title: { display: true, text: "Liters per capita", color: "#94a3b8", font: { size: 11 } },
         },
       },
       onClick: (_, elements) => {
@@ -1195,7 +1198,7 @@ function renderMap(filtered) {
         `<div style="padding:12px;min-width:180px">
           <p style="font-weight:700;color:#fff;margin-bottom:4px;font-size:13px">${record.country}</p>
           <p style="color:#a855f7;font-weight:600;font-size:12px">${displayValue.toFixed(2)}L per capita</p>
-          <div style="margin-top:8px;font-size:11px;color:#94a3b8;line-height:1.5">
+          <div style="margin-top:8px;font-size:11px;color:#b8c5d6;line-height:1.5">
             <p>Beer: ${record.beerPct}%</p>
             <p>Wine: ${record.winePct}%</p>
             <p>Spirits: ${record.spiritsPct}%</p>
@@ -1255,8 +1258,8 @@ function openCountryPanel(country, filtered) {
       maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: {
-        x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.05)" } },
-        y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.05)" } },
+        x: { ticks: { color: "#b8c5d6", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.05)" } },
+        y: { ticks: { color: "#b8c5d6", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.05)" } },
       },
     },
   });
@@ -1281,8 +1284,8 @@ function openCountryPanel(country, filtered) {
       maintainAspectRatio: false,
       plugins: { legend: { display: false } },
       scales: {
-        x: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { display: false } },
-        y: { ticks: { color: "#94a3b8", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.05)" } },
+        x: { ticks: { color: "#b8c5d6", font: { size: 10 } }, grid: { display: false } },
+        y: { ticks: { color: "#b8c5d6", font: { size: 10 } }, grid: { color: "rgba(255,255,255,0.05)" } },
       },
     },
   });
@@ -1291,9 +1294,9 @@ function openCountryPanel(country, filtered) {
     <tr>
       <td>${r.year}</td>
       <td style="text-align:right;color:#a855f7">${r.consumption.toFixed(2)}</td>
-      <td style="text-align:right;color:#94a3b8">${r.beer.toFixed(2)}</td>
-      <td style="text-align:right;color:#94a3b8">${r.wine.toFixed(2)}</td>
-      <td style="text-align:right;color:#94a3b8">${r.spirits.toFixed(2)}</td>
+      <td style="text-align:right;color:#b8c5d6">${r.beer.toFixed(2)}</td>
+      <td style="text-align:right;color:#b8c5d6">${r.wine.toFixed(2)}</td>
+      <td style="text-align:right;color:#b8c5d6">${r.spirits.toFixed(2)}</td>
     </tr>
   `).join("");
 

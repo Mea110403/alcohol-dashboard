@@ -6,9 +6,9 @@
   <title>Global Alcohol Consumption Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
-  <link rel="stylesheet" href="assets/dashboard.css?v=7" />
+  <link rel="stylesheet" href="assets/dashboard.css?v=9" />
 </head>
 <body>
   <!-- Developer tools -->
@@ -90,12 +90,11 @@
 
         <div class="header-actions">
           <button id="filter-toggle" class="btn" type="button">
-            <span>⚙</span>
-            <span class="btn-text">Advanced Filters</span>
+            <span class="btn-text">Filters</span>
           </button>
-          <button id="theme-toggle" class="btn btn-icon" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">☾</button>
-          <button id="notifications-btn" class="btn btn-icon" type="button" aria-label="Notifications" title="View alerts">
-            🔔
+          <button id="theme-toggle" class="btn btn-sm" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">Theme</button>
+          <button id="notifications-btn" class="btn btn-sm" type="button" aria-label="Notifications" title="View alerts">
+            <span class="btn-text">Alerts</span>
             <span id="notifications-badge" class="badge">3</span>
           </button>
           <button id="profile-btn" class="btn" type="button" aria-label="Analyst profile" title="Account menu">
@@ -380,7 +379,7 @@
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-  <script src="assets/dashboard.js?v=7"></script>
+  <script src="assets/dashboard.js?v=9"></script>
   <script src="assets/dev-tools.js?v=5"></script>
 </body>
 </html>

@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Global Alcohol Consumption Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="assets/dashboard.css?v=7" />
+</head>
+<body>
+  <!-- Developer tools -->
+  <button id="dev-tools-btn" class="dev-tools-btn" type="button" aria-label="Download HTML Source">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+    </svg>
+    <span class="dev-tools-tooltip">Download HTML Source</span>
+  </button>
+
+  <div id="dev-tools-menu" class="dev-tools-menu" role="menu">
+    <button class="dev-tools-menu-item" data-action="download-html" role="menuitem">Download HTML</button>
+    <button class="dev-tools-menu-item" data-action="view-source" role="menuitem">View Source Code</button>
+    <button class="dev-tools-menu-item" data-action="export-json" role="menuitem">Export Page as JSON</button>
+    <button class="dev-tools-menu-item" data-action="export-png" role="menuitem">Export Dashboard Screenshot (PNG)</button>
+  </div>
+
+  <div id="dev-tools-modal-overlay" class="dev-tools-modal-overlay"></div>
+  <div id="dev-tools-modal" class="dev-tools-modal" role="dialog" aria-labelledby="dev-tools-modal-title">
+    <div class="dev-tools-modal-header">
+      <h2 id="dev-tools-modal-title">Page Source</h2>
+      <button id="dev-tools-modal-close" class="btn btn-icon" type="button" aria-label="Close">✕</button>
+    </div>
+    <div class="dev-tools-modal-body scrollbar-thin">
+      <pre id="dev-tools-source-pre"></pre>
+    </div>
+  </div>
+
+  <div id="sidebar-overlay" class="overlay"></div>
+
+  <div class="app">
+    <aside id="sidebar" class="sidebar scrollbar-thin">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <div class="brand-mark">GA</div>
+          <div>
+            <h1>Global Alcohol</h1>
+            <p>Intelligence Platform</p>
+          </div>
+        </div>
+        <button id="sidebar-close" class="sidebar-close" aria-label="Close menu">✕</button>
+      </div>
+      <nav class="sidebar-nav">
+        <ul>
+          <li><button class="sidebar-item active" data-section="section-overview">Dashboard Overview</button></li>
+          <li><button class="sidebar-item" data-section="section-map">World Map</button></li>
+          <li><button class="sidebar-item" data-section="section-charts">Analytics</button></li>
+          <li><button class="sidebar-item" data-section="section-forecast">Forecast</button></li>
+          <li><button class="sidebar-item" data-section="section-comparison">Comparison</button></li>
+          <li><button class="sidebar-item" data-section="section-insights">Insights</button></li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        <p class="sidebar-period-label">Data Period</p>
+        <div class="sidebar-period-grid">
+          <button class="date-preset sidebar-date-preset" type="button" data-preset="1990-2000">1990–2000</button>
+          <button class="date-preset sidebar-date-preset" type="button" data-preset="2000-2010">2000–2010</button>
+          <button class="date-preset sidebar-date-preset" type="button" data-preset="2010-2020">2010–2020</button>
+          <button class="date-preset sidebar-date-preset active" type="button" data-preset="1990-2020">All 1990–2020</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="header">
+        <button id="menu-btn" class="btn btn-icon menu-btn" aria-label="Open menu">☰</button>
+
+        <div class="search-wrap">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search-input" class="search-input" type="text" placeholder="Search countries, regions, and trends..." />
+        </div>
+
+        <div class="date-presets" aria-label="Select 10-year data period">
+          <button class="date-preset" type="button" data-preset="1990-2000">1990–2000</button>
+          <button class="date-preset" type="button" data-preset="2000-2010">2000–2010</button>
+          <button class="date-preset" type="button" data-preset="2010-2020">2010–2020</button>
+          <button class="date-preset active" type="button" data-preset="1990-2020">All 1990–2020</button>
+        </div>
+
+        <div class="header-actions">
+          <button id="filter-toggle" class="btn" type="button">
+            <span>⚙</span>
+            <span class="btn-text">Advanced Filters</span>
+          </button>
+          <button id="theme-toggle" class="btn btn-icon" type="button" aria-label="Toggle theme" title="Toggle light/dark theme">☾</button>
+          <button id="notifications-btn" class="btn btn-icon" type="button" aria-label="Notifications" title="View alerts">
+            🔔
+            <span id="notifications-badge" class="badge">3</span>
+          </button>
+          <button id="profile-btn" class="btn" type="button" aria-label="Analyst profile" title="Account menu">
+            <span class="profile-avatar">A</span>
+            <span class="btn-text" style="font-weight:600;color:#fff">Analyst</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- Executive hero -->
+        <section id="section-overview" class="section executive-hero glass-card">
+          <div class="executive-hero-glow" aria-hidden="true"></div>
+          <div class="executive-hero-head">
+            <div class="executive-hero-copy">
+              <p class="eyebrow">Enterprise Intelligence Platform</p>
+              <h1 class="executive-title">Global Alcohol Consumption</h1>
+              <p class="executive-sub">
+                Executive dashboard for per-capita consumption analysis, regional benchmarking,
+                category mix, and ten-year forecasting across international markets.
+              </p>
+            </div>
+            <button id="live-badge-btn" class="executive-cta" type="button" title="Open world map">
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+              Open World Map
+              <span class="executive-cta-arrow">→</span>
+            </button>
+          </div>
+          <div class="executive-metrics">
+            <div class="executive-metric">
+              <p class="metric-label">Selected period</p>
+              <p id="hero-year-range" class="metric-value">1990–2020</p>
+            </div>
+            <div class="executive-metric">
+              <p class="metric-label">Countries in view</p>
+              <p id="hero-country-count" class="metric-value">—</p>
+            </div>
+            <div class="executive-metric">
+              <p class="metric-label">Global universe</p>
+              <p id="hero-total-countries" class="metric-value">—</p>
+            </div>
+            <div class="executive-metric">
+              <p class="metric-label">Data points</p>
+              <p id="hero-record-count" class="metric-value">—</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- KPIs -->
+        <section class="section">
+          <div id="kpi-grid" class="kpi-grid"></div>
+        </section>
+
+        <!-- Map -->
+        <section id="section-map" class="section">
+          <div class="glass-card">
+            <div class="map-header">
+              <div>
+                <h3 class="chart-title">Global Consumption Map</h3>
+                <p id="map-match-count" class="chart-sub" style="margin:0">Loading map data…</p>
+              </div>
+              <div class="map-legend">
+                <div class="legend-swatch" style="background:#1e3a5f"></div><span>Low</span>
+                <div class="legend-swatch" style="background:#4c1d95"></div>
+                <div class="legend-swatch" style="background:#a855f7"></div>
+                <div class="legend-swatch" style="background:#ec4899"></div>
+                <div class="legend-swatch" style="background:#d946ef"></div><span>High</span>
+              </div>
+            </div>
+            <div style="position:relative">
+              <div id="map-loading" class="map-loading">Loading world map…</div>
+              <div id="world-map" class="map-wrap"></div>
+            </div>
+            <p class="chart-hint">Hover for consumption breakdown · Click a country to open its profile</p>
+          </div>
+        </section>
+
+        <!-- Charts -->
+        <section id="section-charts" class="section">
+          <div class="section-header">
+            <p class="eyebrow">Market Analytics</p>
+            <h3 class="section-title" style="margin-bottom:0.25rem">Consumption &amp; Category Trends</h3>
+            <p class="section-desc">Interactive visualizations — click any element to cross-filter the dashboard.</p>
+          </div>
+          <div class="charts-grid">
+            <div class="glass-card">
+              <h3 class="chart-title">Top 10 Countries by Consumption</h3>
+              <div class="chart-wrap tall"><canvas id="chart-top-countries"></canvas></div>
+              <p class="chart-hint">Click a bar to filter dashboard</p>
+            </div>
+            <div class="glass-card">
+              <h3 class="chart-title">Global Alcohol Type Breakdown</h3>
+              <div class="chart-wrap"><canvas id="chart-donut"></canvas></div>
+              <p class="chart-hint">Click a segment to filter by alcohol type</p>
+            </div>
+            <div class="glass-card">
+              <h3 class="chart-title">Alcohol Type Evolution</h3>
+              <p class="chart-sub">Per-capita liters by category over time</p>
+              <div class="chart-wrap"><canvas id="chart-evolution"></canvas></div>
+              <p class="chart-hint">Click legend to show/hide categories</p>
+            </div>
+            <div class="glass-card">
+              <h3 class="chart-title">Regional Change</h3>
+              <p class="chart-sub">Year-over-year % change by region</p>
+              <div class="chart-wrap"><canvas id="chart-regional"></canvas></div>
+              <p class="chart-hint">Click a region to filter dashboard</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Global Forecast -->
+        <section id="section-forecast" class="section">
+          <div class="section-header">
+            <p class="eyebrow">Predictive Analytics</p>
+            <h3 id="forecast-title" class="section-title" style="margin-bottom:0.25rem">Global Consumption Forecast</h3>
+            <p id="forecast-subtitle" class="section-desc">Linear regression projection with 95% confidence band · per-capita liters</p>
+          </div>
+          <div class="glass-card forecast-card">
+            <div id="forecast-stats" class="forecast-stats"></div>
+            <div class="chart-wrap tall"><canvas id="chart-global-forecast"></canvas></div>
+            <p class="chart-hint">Solid line = historical data · Dashed line = projected trend · Shaded area = confidence range</p>
+          </div>
+        </section>
+
+        <!-- Comparison -->
+        <section id="section-comparison" class="section">
+          <div class="section-header">
+            <p class="eyebrow">Benchmark Analytics</p>
+            <h3 class="section-title" style="margin-bottom:0.25rem">Regional &amp; Country Comparison</h3>
+            <p class="section-desc">Side-by-side analysis of beverage mix across regions and consumption trajectories among leading nations.</p>
+          </div>
+          <div class="charts-grid">
+            <div class="glass-card">
+              <h3 class="chart-title">Regional Beverage Mix Comparison</h3>
+              <p class="chart-sub">Average per-capita liters by alcohol type across global regions</p>
+              <div class="chart-wrap tall"><canvas id="chart-regional-comparison"></canvas></div>
+              <p class="chart-hint">Click a region to filter the dashboard</p>
+            </div>
+            <div class="glass-card">
+              <h3 class="chart-title">Top 5 Countries — Consumption Trajectory</h3>
+              <p class="chart-sub">Historical per-capita consumption among highest-ranking nations</p>
+              <div class="chart-wrap tall"><canvas id="chart-country-comparison"></canvas></div>
+              <p class="chart-hint">Click a line to filter by country</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Insights -->
+        <section id="section-insights" class="section">
+          <div class="section-header">
+            <p class="eyebrow">Intelligence</p>
+            <h3 class="section-title" style="margin-bottom:0">Key Insights</h3>
+          </div>
+          <div id="insights-grid" class="insights-grid"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Filter panel -->
+  <div id="filter-overlay" class="overlay"></div>
+  <aside id="filter-panel" class="panel filter-panel scrollbar-thin">
+    <div class="panel-header">
+      <h2 style="font-size:1.125rem;font-weight:600">Advanced Filters</h2>
+      <div style="display:flex;gap:0.5rem">
+        <button id="filter-reset" class="btn btn-icon" title="Reset filters">↺</button>
+        <button id="filter-close" class="btn btn-icon" aria-label="Close filters">✕</button>
+      </div>
+    </div>
+    <div class="panel-body">
+      <div class="filter-group">
+        <label>Quick Period (10-year ranges)</label>
+        <div class="filter-period-grid">
+          <button class="date-preset filter-period-btn" type="button" data-preset="1990-2000">1990–2000</button>
+          <button class="date-preset filter-period-btn" type="button" data-preset="2000-2010">2000–2010</button>
+          <button class="date-preset filter-period-btn" type="button" data-preset="2010-2020">2010–2020</button>
+          <button class="date-preset filter-period-btn active" type="button" data-preset="1990-2020">All 1990–2020</button>
+        </div>
+      </div>
+      <div class="filter-group">
+        <label for="filter-country">Country</label>
+        <select id="filter-country"><option value="">All Countries</option></select>
+      </div>
+      <div class="filter-group">
+        <label for="filter-region">Region</label>
+        <select id="filter-region">
+          <option value="">All Regions</option>
+          <option value="Asia">Asia</option>
+          <option value="Europe">Europe</option>
+          <option value="Americas">Americas</option>
+          <option value="Africa">Africa</option>
+          <option value="Oceania">Oceania</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Year Range: <span id="year-start-label">1990</span> — <span id="year-end-label">2020</span></label>
+        <input id="filter-year-start" type="range" min="1990" max="2020" value="1990" />
+        <input id="filter-year-end" type="range" min="1990" max="2020" value="2020" style="margin-top:0.5rem" />
+      </div>
+      <div class="filter-group">
+        <label for="filter-alcohol">Alcohol Type</label>
+        <select id="filter-alcohol">
+          <option value="all">All Types</option>
+          <option value="beer">Beer</option>
+          <option value="wine">Wine</option>
+          <option value="spirits">Spirits</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Consumption Range (L): <span id="consumption-min-label">0</span> — <span id="consumption-max-label">20</span></label>
+        <input id="filter-consumption-min" type="range" min="0" max="20" step="0.5" value="0" />
+        <input id="filter-consumption-max" type="range" min="0" max="20" step="0.5" value="20" style="margin-top:0.5rem" />
+      </div>
+      <button id="filter-apply" class="btn filter-apply-btn" type="button">Apply &amp; Close</button>
+    </div>
+  </aside>
+
+  <!-- Header dropdowns -->
+  <div id="notifications-dropdown" class="header-dropdown hidden" role="menu" aria-label="Notifications"></div>
+  <div id="profile-dropdown" class="header-dropdown hidden" role="menu" aria-label="Profile menu">
+    <button class="header-dropdown-item" type="button" data-profile-action="reset">Reset All Filters</button>
+    <button class="header-dropdown-item" type="button" data-profile-action="comparison">Open Comparison</button>
+    <button class="header-dropdown-item" type="button" data-profile-action="insights">View Insights</button>
+    <button class="header-dropdown-item" type="button" data-profile-action="export-json">Export JSON</button>
+    <button class="header-dropdown-item" type="button" data-profile-action="export-html">Download HTML</button>
+  </div>
+
+  <!-- Country detail panel -->
+  <div id="country-overlay" class="overlay"></div>
+  <aside id="country-panel" class="panel scrollbar-thin">
+    <div class="panel-header">
+      <div>
+        <h2 id="country-panel-title" style="font-size:1.25rem;font-weight:700">Country</h2>
+        <p id="country-panel-meta" style="font-size:0.875rem;color:#94a3b8;margin-top:0.25rem">—</p>
+      </div>
+      <button id="country-close" class="btn btn-icon" aria-label="Close panel">✕</button>
+    </div>
+    <div class="panel-body">
+      <div class="stat-grid">
+        <div class="stat-box">
+          <p class="lbl">Consumption</p>
+          <p id="country-consumption" class="val">—</p>
+        </div>
+        <div class="stat-box">
+          <p class="lbl">Year</p>
+          <p id="country-year" class="val" style="color:#fff">—</p>
+        </div>
+      </div>
+      <div class="country-actions">
+        <button id="country-map-btn" class="btn country-action-btn" type="button">View on Map</button>
+        <button id="country-compare-btn" class="btn country-action-btn" type="button">Open Comparison</button>
+        <button id="country-clear-btn" class="btn country-action-btn" type="button">Clear Filter</button>
+      </div>
+      <div>
+        <h3 style="font-size:0.875rem;font-weight:600;margin-bottom:0.75rem">Historical Trend</h3>
+        <div style="height:180px"><canvas id="chart-country-trend"></canvas></div>
+      </div>
+      <div>
+        <h3 style="font-size:0.875rem;font-weight:600;margin-bottom:0.75rem">Alcohol Breakdown</h3>
+        <div style="height:160px"><canvas id="chart-country-breakdown"></canvas></div>
+      </div>
+      <div>
+        <h3 style="font-size:0.875rem;font-weight:600;margin-bottom:0.75rem">Historical Data</h3>
+        <div class="history-scroll scrollbar-thin">
+          <table class="history-table">
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th style="text-align:right">Total</th>
+                <th style="text-align:right">Beer</th>
+                <th style="text-align:right">Wine</th>
+                <th style="text-align:right">Spirits</th>
+              </tr>
+            </thead>
+            <tbody id="country-history-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="assets/dashboard.js?v=7"></script>
+  <script src="assets/dev-tools.js?v=5"></script>
+</body>
+</html>
